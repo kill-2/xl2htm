@@ -1,0 +1,23 @@
+[project]
+name = "xl2htm"
+version = "0.1.0"
+description = "Convert Excel file to HTML (Support merged cells and hidden rows/columns)"
+readme = "README.md"
+authors = [
+    { name = "c", email = "0xe0ffff@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "openpyxl>=3.1.5",
+    "xlrd>=2.0.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/kill-2/xl2htm"
+
+[project.scripts]
+xl2htm = "xl2htm:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
