@@ -22,6 +22,15 @@ class Cell:
     def __repr__(self):
         return f"<{self.__class__.__module__}.{self.__class__.__name__}({self.row_num},{self.col_num})={self.value!r}>"
 
+    col_names = (
+        [""]
+        + [chr(ord("A") + i) for i in range(26)]
+        + ["A" + chr(ord("A") + i) for i in range(26)]
+    )
+
+    def col_name(self):
+        return self.__class__.col_names[self.col_num]
+
 
 class Sheet:
     def __init__(self, name, grid, merged_cells, hidden):
@@ -87,7 +96,7 @@ class Sheet:
                 for c in range(merge.start_col, merge.end_col + 1):
                     merged_map[(r, c)] = merge
 
-        html = ['<table border="1">']
+        html = ["<table border='1'>"]
 
         for row in self.grid:
             if row[0].row_num in hidden_rows:
@@ -104,7 +113,7 @@ class Sheet:
                                 merge.start_row = cell.row_num + 1
                 continue
 
-            html.append("<tr>")
+            html.append(f"<tr class='row-{row[0].row_num}'>")
             for cell in row:
                 if cell.col_num in hidden_cols:
                     if (cell.row_num, cell.col_num) in merged_map:
@@ -136,17 +145,17 @@ class Sheet:
                             if num not in hidden_cols
                         )
                         value = self.escape_html(cell.value)
-                        attrs = []
+                        attrs = [f"class='col-{cell.col_name()}'"]
                         if rowspan > 1:
-                            attrs.append(f'rowspan="{rowspan}"')
+                            attrs.append(f"rowspan='{rowspan}'")
                         if colspan > 1:
-                            attrs.append(f'colspan="{colspan}"')
-                        attr_str = " " + " ".join(attrs) if attrs else ""
-                        html.append(f"<td{attr_str}>{value}</td>")
+                            attrs.append(f"colspan='{colspan}'")
+                        attr_str = " ".join(attrs)
+                        html.append(f"<td {attr_str}>{value}</td>")
                     continue
 
                 value = self.escape_html(cell.value)
-                html.append(f"<td>{value}</td>")
+                html.append(f"<td class='col-{cell.col_name()}'>{value}</td>")
             html.append("</tr>")
 
         html.append("</table>")
@@ -174,7 +183,7 @@ def extract_sheets(path, names=[]):
         sheets_dict[name] = sh
 
     if not sheets_dict:
-        raise ValueError(f"No Sheet found")
+        raise ValueError("No Sheet found")
 
     if names:
         sheets = [sheets_dict[name] for name in names if name in sheets_dict]
@@ -196,7 +205,7 @@ def excel_to_html(excel_path, sheet_names=None):
         f"""<!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
+    <meta charset='UTF-8'>
     <title>{Path(excel_path).stem}</title>
     <style>
         h1 {{ border-bottom: 2px solid; }}
